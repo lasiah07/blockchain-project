@@ -6,3 +6,7 @@ __pycache__/
 *.pyc
 .venv/
 chain-data/
+# Environment variables dan secrets
+.env
+.env.*
+!.env.example

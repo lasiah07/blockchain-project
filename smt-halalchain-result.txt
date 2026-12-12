@@ -1,0 +1,13 @@
+Menjalankan SMTChecker...
+Compiler: 0.8.24+commit.e11b9ed9.Emscripten.clang
+Solver: z3
+Kontrak: contracts/HalalChain.sol
+Target: assert
+Resource limit Z3: 100000
+
+HASIL PEMERIKSAAN:
+[error] Unknown exception during compilation: Dynamic exception type: std::bad_alloc
+std::exception::what: std::bad_alloc
+
+
+Pemeriksaan gagal.

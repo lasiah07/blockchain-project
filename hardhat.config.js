@@ -9,6 +9,10 @@ module.exports = {
     version: "0.8.24",
     settings: {
       evmVersion: "cancun",
+      modelChecker: {
+        engine: "chc",
+        targets: ["assert"],
+      },
     },
   },
   networks: {

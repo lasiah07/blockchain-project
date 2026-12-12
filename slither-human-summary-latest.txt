@@ -1,0 +1,26 @@
+'npx hardhat clean' running (wd: C:\Users\ASUS\OneDrive\Dokumen\Tambang\blockchain-project)
+'npx hardhat clean --global' running (wd: C:\Users\ASUS\OneDrive\Dokumen\Tambang\blockchain-project)
+'npx hardhat compile --force' running (wd: C:\Users\ASUS\OneDrive\Dokumen\Tambang\blockchain-project)
+INFO:Printers:
+Compiled with Builder
+Total number of contracts in source files: 1
+Number of contracts in dependencies: 20
+Source lines of code (SLOC) in source files: 263
+Source lines of code (SLOC) in dependencies: 1648
+Number of  assembly lines: 0
+Number of optimization issues: 2
+Number of informational issues: 14
+Number of low issues: 4
+Number of medium issues: 4
+Number of high issues: 0
+
+
+Use: Openzeppelin-Ownable, Openzeppelin-ERC721
+ERCs: ERC165, ERC721
+
++------------+-------------+---------------+------------+--------------+----------+
+| Name       | # functions | ERCS          | ERC20 info | Complex code | Features |
++------------+-------------+---------------+------------+--------------+----------+
+| HalalChain | 71          | ERC165,ERC721 |            | No           |          |
++------------+-------------+---------------+------------+--------------+----------+
+INFO:Slither:. analyzed (21 contracts)
