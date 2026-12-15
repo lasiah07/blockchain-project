@@ -49,13 +49,13 @@ def get_chain() -> Chain:
     except Exception as exc:  # JSON rusak, dsb.
         raise ChainError(f"Gagal membaca konfigurasi kontrak: {exc}")
     if not w3.is_connected():
-        raise ChainError("Node Hardhat belum berjalan di " + config.RPC_URL + ". Jalankan: npx hardhat node")
+        raise ChainError("Node RPC belum terhubung di " + config.RPC_URL)
     if w3.eth.chain_id != config.CHAIN_ID:
         raise ChainError(f"Node RPC memakai Chain ID {w3.eth.chain_id}, seharusnya {config.CHAIN_ID}.")
     if len(w3.eth.get_code(address)) == 0:
         raise ChainError(
-            "Tidak ada smart contract pada alamat di deployment.json. Node Hardhat kemungkinan baru dijalankan ulang. "
-            "Jalankan: npx hardhat run scripts/deploy.js --network localhost"
+            "Tidak ada smart contract pada alamat di deployment.json. "
+            "Pastikan jaringan dan alamat kontrak sudah sesuai."
         )
     try:
         lph = Web3.to_checksum_address(contract.functions.lphAuditor().call())
@@ -214,18 +214,43 @@ _EVENT_META = {
 }
 
 
+def _fetch_logs_chunked(event_obj, start_block: int, end_block: int, flt, step: int = 10):
+    """Ambil log bertahap per potongan blok agar sesuai batas eth_getLogs Alchemy Free Tier."""
+    collected = []
+    cur = end_block
+    while cur >= start_block:
+        frm = max(start_block, cur - step + 1)
+        try:
+            logs = event_obj.get_logs(from_block=frm, to_block=cur, argument_filters=flt)
+            collected.extend(logs)
+        except Exception:
+            pass
+        cur = frm - 1
+    return collected
+
+
 def get_events(chain: Chain, token_id: int | None = None, limit: int | None = None):
     """Kumpulkan event kontrak (terbaru dahulu)."""
     events = []
     block_time: dict[int, int] = {}
     flt = {"tokenId": int(token_id)} if token_id else None
+
+    latest = int(chain.w3.eth.block_number)
+    try:
+        dep = json.loads(config.DEPLOYMENT_PATH.read_text(encoding="utf-8"))
+        deploy_block = int(dep.get("blockNumber") or 0)
+    except Exception:
+        deploy_block = 0
+
+    start_block = deploy_block if deploy_block > 0 else max(0, latest - 500)
+
     for name in _EVENT_META:
+        event_obj = getattr(chain.contract.events, name)()
         try:
-            logs = getattr(chain.contract.events, name)().get_logs(
-                from_block=0, to_block="latest", argument_filters=flt
-            )
+            logs = event_obj.get_logs(from_block=start_block, to_block=latest, argument_filters=flt)
         except Exception:
-            continue
+            logs = _fetch_logs_chunked(event_obj, start_block, latest, flt, step=10)
+
         for lg in logs:
             args = lg["args"]
             bn = int(lg["blockNumber"])
