@@ -119,5 +119,5 @@ def render(ctx):
             if payload:
                 cert = cert_from_payload(payload)
                 st.success(f"QR Code terbaca: {cert}")
-                show_result(chain, cert)
+                show_result(chain, cert, key_prefix="qr")
 
