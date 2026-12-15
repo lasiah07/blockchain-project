@@ -4,9 +4,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-RPC_URL = os.getenv("HALALCHAIN_RPC_URL", "http://127.0.0.1:8545")
-CHAIN_ID = 31337
-CHAIN_NAME = "Hardhat Localhost"
+RPC_URL = os.getenv("HALALCHAIN_RPC_URL", "https://rpc.sepolia.org")
+CHAIN_ID = 11155111
+CHAIN_NAME = "Sepolia Testnet"
 # Dipakai untuk membuat tautan pada QR Code verifikasi publik.
 BASE_URL = os.getenv("HALALCHAIN_BASE_URL", "http://localhost:8501").rstrip("/")
 

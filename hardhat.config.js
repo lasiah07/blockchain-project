@@ -1,7 +1,8 @@
+require("dotenv").config();
 require("@nomicfoundation/hardhat-toolbox");
 
-// scripts/persistent-node.js mengisi HC_INITIAL_DATE agar waktu genesis chain hasil
-// restart sama dengan chain asli (dibutuhkan untuk memutar ulang transaksi dengan timestamp asli).
+
+// Menjaga waktu genesis chain ketika Hardhat direstart
 const initialDate = process.env.HC_INITIAL_DATE;
 
 module.exports = {
@@ -15,14 +16,26 @@ module.exports = {
       },
     },
   },
+
   networks: {
     hardhat: {
       chainId: 31337,
       ...(initialDate ? { initialDate } : {}),
     },
+
     localhost: {
       url: "http://127.0.0.1:8545",
       chainId: 31337,
+    },
+
+    sepolia: {
+      url: process.env.SEPOLIA_RPC_URL,
+  chainId: 11155111,
+  accounts: [
+    process.env.DEPLOYER_PRIVATE_KEY,
+    process.env.LPH_PRIVATE_KEY,
+    process.env.BPJPH_PRIVATE_KEY,
+  ],
     },
   },
 };

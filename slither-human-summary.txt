@@ -1,0 +1,3 @@
+﻿'npx hardhat clean' running (wd: C:\Users\ASUS\OneDrive\Dokumen\Tambang\blockchain-project)
+'npx hardhat clean --global' running (wd: C:\Users\ASUS\OneDrive\Dokumen\Tambang\blockchain-project)
+'npx hardhat compile --force' running (wd: C:\Users\ASUS\OneDrive\Dokumen\Tambang\blockchain-project)
