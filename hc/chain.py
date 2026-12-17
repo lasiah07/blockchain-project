@@ -29,33 +29,38 @@ class Chain:
 
 
 @st.cache_resource(show_spinner=False)
-def _build(rpc_url: str, dep_mtime: float, art_mtime: float):
+def _build(rpc_url: str, contract_address: str | None, dep_mtime: float, art_mtime: float):
     w3 = Web3(Web3.HTTPProvider(rpc_url, request_kwargs={"timeout": 10}))
     deployment = json.loads(config.DEPLOYMENT_PATH.read_text(encoding="utf-8"))
     abi = json.loads(config.ARTIFACT_PATH.read_text(encoding="utf-8"))["abi"]
-    address = Web3.to_checksum_address(deployment["address"])
+    address = Web3.to_checksum_address(contract_address or deployment["address"])
     return w3, w3.eth.contract(address=address, abi=abi), address, abi
 
 
 def get_chain() -> Chain:
     if not config.DEPLOYMENT_PATH.exists():
-        raise ChainError("File deployment.json tidak ditemukan. Jalankan: npx hardhat run scripts/deploy.js --network localhost")
+        raise ChainError(
+            f"File deployment.json tidak ditemukan. Deploy kontrak ke {config.CHAIN_NAME} "
+            "dan tambahkan file deployment.json."
+        )
     if not config.ARTIFACT_PATH.exists():
         raise ChainError("ABI belum dikompilasi. Jalankan: npx hardhat compile")
     try:
         w3, contract, address, abi = _build(
-            config.RPC_URL, config.DEPLOYMENT_PATH.stat().st_mtime, config.ARTIFACT_PATH.stat().st_mtime
+            config.RPC_URL, config.CONTRACT_ADDRESS,
+            config.DEPLOYMENT_PATH.stat().st_mtime, config.ARTIFACT_PATH.stat().st_mtime
         )
     except Exception as exc:  # JSON rusak, dsb.
         raise ChainError(f"Gagal membaca konfigurasi kontrak: {exc}")
     if not w3.is_connected():
-        raise ChainError("Node RPC belum terhubung di " + config.RPC_URL)
+        raise ChainError(f"Tidak dapat terhubung ke RPC {config.CHAIN_NAME}. Periksa konfigurasi URL RPC.")
     if w3.eth.chain_id != config.CHAIN_ID:
         raise ChainError(f"Node RPC memakai Chain ID {w3.eth.chain_id}, seharusnya {config.CHAIN_ID}.")
     if len(w3.eth.get_code(address)) == 0:
         raise ChainError(
-            "Tidak ada smart contract pada alamat di deployment.json. "
-            "Pastikan jaringan dan alamat kontrak sudah sesuai."
+            f"Tidak ditemukan smart contract pada {address} di {config.CHAIN_NAME} "
+            f"(Chain ID {config.CHAIN_ID}). Perbarui alamat di deployment.json atau set "
+            "HALALCHAIN_CONTRACT_ADDRESS di Streamlit Secrets ke alamat kontrak yang sudah di-deploy."
         )
     try:
         lph = Web3.to_checksum_address(contract.functions.lphAuditor().call())

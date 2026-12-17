@@ -48,7 +48,10 @@ try:
 except ChainError as exc:
     st.markdown(f'<div class="brand"><div class="brand-mark">{LOGO}</div><div><div class="brand-name" style="color:#173F31">HalalChain</div></div></div>', unsafe_allow_html=True)
     st.error(str(exc))
-    st.code("npm install\nnpx hardhat compile\nnpx hardhat node                                      # terminal 1\nnpx hardhat run scripts/deploy.js --network localhost  # terminal 2", language="bash")
+    st.info(
+        f"Pastikan kontrak sudah di-deploy ke {config.CHAIN_NAME}, "
+        "deployment.json berisi alamatnya, dan RPC dapat diakses."
+    )
     st.stop()
 
 # ---------------------------------------------------------------- sidebar

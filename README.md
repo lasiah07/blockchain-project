@@ -8,7 +8,7 @@ HalalChain adalah aplikasi pendaftaran, audit, penerbitan, dan verifikasi sertif
 - Solidity dan Hardhat
 - Web3.py dan ethers.js
 - MetaMask
-- Hardhat Localhost (Chain ID 31337)
+- Sepolia Testnet (Chain ID 11155111) untuk deployment production
 
 ## Persyaratan
 
@@ -50,49 +50,45 @@ npx hardhat compile
 
 ## Cara Menjalankan Aplikasi
 
-Jalankan aplikasi menggunakan tiga terminal di Visual Studio Code. Setiap terminal memiliki fungsi yang berbeda.
+### Production (Streamlit Community Cloud)
 
-### Terminal 1 — Menjalankan Blockchain
+Production menggunakan kontrak yang sudah di-deploy di Sepolia. Streamlit hanya menjalankan aplikasi; Streamlit tidak menjalankan node blockchain atau men-deploy kontrak secara otomatis.
 
-```bash
-npm run node
+1. Pastikan `deployment.json` memuat alamat kontrak Sepolia yang benar (bukan alamat dari jaringan Hardhat lokal).
+2. Pada pengaturan aplikasi Streamlit Cloud, buka **Settings → Secrets** dan tambahkan:
+
+```toml
+SEPOLIA_RPC_URL = "https://ethereum-sepolia-rpc.publicnode.com"
+HALALCHAIN_CONTRACT_ADDRESS = "0xc4F3cCE94296fC71379687bbFd4804322D7899bc"
+HALALCHAIN_BASE_URL = "https://halalblockchain.streamlit.app"
 ```
 
-Perintah ini menjalankan jaringan blockchain lokal Hardhat dengan mekanisme persistensi data.
+`HALALCHAIN_CONTRACT_ADDRESS` mengesampingkan alamat dalam `deployment.json`, sehingga alamat production dapat diperbaiki lewat Secrets tanpa mengubah source code. Jangan masukkan private key ke Streamlit Secrets untuk sekadar membaca kontrak atau mengirim transaksi; transaksi ditandatangani melalui MetaMask.
 
-Biarkan terminal tetap berjalan selama aplikasi digunakan.
+3. Simpan Secrets, lalu restart/redeploy aplikasi Streamlit. Pastikan MetaMask pengguna berada di **Sepolia Testnet**.
 
-### Terminal 2 — Deployment Smart Contract
+Gunakan URL RPC dari penyedia yang dipercaya bila membutuhkan batas request atau stabilitas lebih baik. Alamat kontrak harus sudah memiliki bytecode pada Sepolia.
 
-Buka terminal baru, kemudian jalankan:
+### Local development (Hardhat)
 
-```bash
-npm run deploy
+Jaringan lokal Hardhat berbeda dari Sepolia dan alamat kontrak hasil deploy lokal tidak dapat digunakan pada production.
+
+1. Jalankan node lokal: `npm run node`.
+2. Deploy ke node lokal: `npm run deploy`.
+3. Tambahkan konfigurasi berikut ke `.streamlit/secrets.toml`:
+
+```toml
+HALALCHAIN_CHAIN_ID = "31337"
+HALALCHAIN_RPC_URL = "http://127.0.0.1:8545"
 ```
 
-Perintah ini memastikan smart contract tersedia pada jaringan Hardhat Localhost.
+4. Jalankan aplikasi: `streamlit run app.py`.
 
-### Terminal 3 — Menjalankan Aplikasi Streamlit
-
-Buka terminal baru, aktifkan virtual environment jika belum aktif:
-
-```powershell
-.venv\Scripts\activate
-```
-
-Kemudian jalankan:
-
-```bash
-streamlit run app.py
-```
-
-Aplikasi dapat diakses melalui browser pada alamat:
-
-**http://localhost:8501**
+Aplikasi lokal dapat diakses di **http://localhost:8501**.
 
 ## Konfigurasi MetaMask
 
-Hubungkan MetaMask dengan jaringan blockchain lokal menggunakan konfigurasi berikut:
+Untuk production, MetaMask perlu terhubung ke Sepolia Testnet (Chain ID 11155111). Untuk local development, gunakan jaringan blockchain lokal berikut:
 
 | Konfigurasi | Nilai |
 |---|---|

@@ -227,8 +227,8 @@
             method: "wallet_addEthereumChain",
             params: [{
               chainId: hexChain(),
-              chainName: args.chainName || "Hardhat Localhost",
-              rpcUrls: [args.rpcUrl || "http://127.0.0.1:8545"],
+              chainName: args.chainName || "Sepolia Testnet",
+              rpcUrls: [args.rpcUrl || "https://ethereum-sepolia-rpc.publicnode.com"],
               nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 }
             }]
           });
@@ -254,7 +254,7 @@
       bp.pollingInterval = 1000;
       var net = await bp.getNetwork();
       if (Number(net.chainId) !== Number(args.chainId))
-        throw new Error("Jaringan MetaMask bukan Hardhat Localhost (Chain ID " + args.chainId + ").");
+        throw new Error("Jaringan MetaMask bukan " + (args.chainName || "jaringan yang diperlukan") + " (Chain ID " + args.chainId + ").");
       var nonce = await syncWithNode(a.from);
       var signer = await bp.getSigner(a.from);
 
@@ -296,8 +296,8 @@
     } else {
       var okChain = Number(state.chainId) === Number(args.chainId || 31337);
       h += '<div class="row"><span class="dot ' + (okChain ? "ok" : "warn") + '"></span><span class="msg">' +
-           (okChain ? "Terhubung · Hardhat Localhost" : "Jaringan salah (Chain ID " + state.chainId + ")") + '</span></div>';
-      if (!okChain) h += '<button class="primary" id="b-net">' + ICON_NET + 'Pindah ke Hardhat Localhost</button>';
+           (okChain ? "Terhubung · " + (args.chainName || "Blockchain") : "Jaringan salah (Chain ID " + state.chainId + ")") + '</span></div>';
+      if (!okChain) h += '<button class="primary" id="b-net">' + ICON_NET + 'Pindah ke ' + (args.chainName || "jaringan yang diperlukan") + '</button>';
       h += '<button id="b-swap">' + ICON_SWAP + 'Ganti akun</button>';
     }
     if (busy) h += '<div class="row"><span class="dot warn"></span><span class="msg">' + (busyMsg || "Menunggu persetujuan / konfirmasi block…").replace(/[<>&]/g, "") + '</span></div>';

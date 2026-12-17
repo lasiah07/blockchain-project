@@ -42,7 +42,7 @@ def gate(ctx: Ctx, allowed: tuple[str, ...] | None, needed_label: str = "") -> b
     if not ctx.chain_ok:
         notice(
             f"<b>Jaringan MetaMask salah.</b> Aplikasi memerlukan <b>{config.CHAIN_NAME}</b> (Chain ID {config.CHAIN_ID}). "
-            "Klik <b>Pindah ke Hardhat Localhost</b> di sidebar.",
+            f"Klik <b>Pindah ke {config.CHAIN_NAME}</b> di sidebar.",
             "warn",
         )
         return False

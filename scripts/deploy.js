@@ -38,12 +38,14 @@ async function main() {
 
   const contractAddress = await contract.getAddress();
   const network = await hre.ethers.provider.getNetwork();
+  const deploymentReceipt = await contract.deploymentTransaction().wait();
 
   const deploymentData = {
     contractName: "HalalChain",
     address: contractAddress,
-    network: "sepolia",
+    network: hre.network.name,
     chainId: Number(network.chainId),
+    blockNumber: Number(deploymentReceipt.blockNumber),
     deployer: pengusaha.address,
     pengusaha: pengusaha.address,
     lph: lph.address,
@@ -57,7 +59,7 @@ async function main() {
 
   console.log("\nDeployment Berhasil!");
   console.log("Contract:", contractAddress);
-  console.log("Network:", "Sepolia");
+  console.log("Network:", hre.network.name);
   console.log("Chain ID:", Number(network.chainId));
   console.log("Data tersimpan di deployment.json");
 }

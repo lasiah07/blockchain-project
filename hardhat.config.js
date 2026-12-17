@@ -4,6 +4,11 @@ require("@nomicfoundation/hardhat-toolbox");
 
 // Menjaga waktu genesis chain ketika Hardhat direstart
 const initialDate = process.env.HC_INITIAL_DATE;
+const sepoliaAccounts = [
+  process.env.DEPLOYER_PRIVATE_KEY,
+  process.env.LPH_PRIVATE_KEY,
+  process.env.BPJPH_PRIVATE_KEY,
+].filter(Boolean);
 
 module.exports = {
   solidity: {
@@ -29,13 +34,9 @@ module.exports = {
     },
 
     sepolia: {
-      url: process.env.SEPOLIA_RPC_URL,
-  chainId: 11155111,
-  accounts: [
-    process.env.DEPLOYER_PRIVATE_KEY,
-    process.env.LPH_PRIVATE_KEY,
-    process.env.BPJPH_PRIVATE_KEY,
-  ],
+      url: process.env.SEPOLIA_RPC_URL || "https://ethereum-sepolia-rpc.publicnode.com",
+      chainId: 11155111,
+      accounts: sepoliaAccounts,
     },
   },
 };
